@@ -1,0 +1,27 @@
+name: Build AFTERROOM VST3 (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -S . -A x64
+
+      - name: Build VST3
+        run: cmake --build build --config Release --target AFTERROOM_VST3 --parallel
+
+      - name: Upload VST3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AFTERROOM-Windows-VST3
+          path: build/AFTERROOM_artefacts/Release/VST3/
+          if-no-files-found: error
